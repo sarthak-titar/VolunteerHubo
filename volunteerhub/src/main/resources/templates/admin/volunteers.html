@@ -1,0 +1,23 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head><meta charset="UTF-8"><title>VolunteerHub</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"></head>
+<body>
+<div th:replace="~{fragments :: nav}"></div>
+<div class="container">
+    <h3>Volunteers for <span th:text="${event.title}"></span></h3>
+    <p th:text="${event.registrations.size()} + ' / ' + ${event.maxVolunteers} + ' slots filled'"></p>
+    <p th:if="${event.registrations.isEmpty()}">No volunteers have registered yet.</p>
+    <table class="table table-bordered" th:unless="${event.registrations.isEmpty()}">
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Registered On</th></tr>
+        <tr th:each="r, i : ${event.registrations}">
+            <td th:text="${i.count}"></td>
+            <td th:text="${r.user.name}"></td>
+            <td th:text="${r.user.email}"></td>
+            <td th:text="${r.registeredOn}"></td>
+        </tr>
+    </table>
+    <a class="btn btn-secondary" th:href="@{/admin/events}">Back</a>
+</div>
+</body></html>

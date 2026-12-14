@@ -1,0 +1,30 @@
+# Maven generated files
+target/
+
+# Java compiled files
+*.class
+
+# IDE files
+.classpath
+.project
+.settings/
+.idea/
+.vscode/
+.factorypath
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.tmp
+*.bak
+
