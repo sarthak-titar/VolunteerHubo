@@ -17,4 +17,6 @@ public class Registration {
     @ManyToOne
     private Event event;
     private LocalDate registeredOn = LocalDate.now();
+    private boolean attended;   // did the volunteer actually come?
+    private int hours;          // volunteer hours given by admin
 }

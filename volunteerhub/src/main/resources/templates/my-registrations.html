@@ -7,20 +7,25 @@
 <div class="container">
     <h3>My Registrations</h3>
     <div th:replace="~{fragments :: alerts}"></div>
+    <div class="alert alert-info">Total volunteer hours: <b th:text="${totalHours}"></b></div>
     <p th:if="${registrations.isEmpty()}">You have not registered for any event yet.</p>
     <table class="table table-bordered" th:unless="${registrations.isEmpty()}">
-        <tr><th>Event</th><th>Location</th><th>Event Date</th><th>Registered On</th><th></th></tr>
-        <tr th:each="r : ${registrations}">
-            <td th:text="${r.event.title}"></td>
-            <td th:text="${r.event.location}"></td>
-            <td th:text="${r.event.eventDate}"></td>
-            <td th:text="${r.registeredOn}"></td>
-            <td>
-                <form th:action="@{/registrations/{id}/cancel(id=${r.id})}" method="post">
-                    <button class="btn btn-sm btn-outline-danger">Cancel</button>
-                </form>
-            </td>
-        </tr>
-    </table>
+    <tr><th>Event</th><th>Location</th><th>Event Date</th><th>Status</th><th>Hours</th><th></th></tr>
+    <tr th:each="r : ${registrations}">
+        <td th:text="${r.event.title}"></td>
+        <td th:text="${r.event.location}"></td>
+        <td th:text="${r.event.eventDate}"></td>
+        <td>
+            <span th:if="${r.attended}" class="badge bg-success">Attended</span>
+            <span th:unless="${r.attended}" class="badge bg-secondary">Pending</span>
+        </td>
+        <td th:text="${r.hours}"></td>
+        <td>
+            <form th:unless="${r.attended}" th:action="@{/registrations/{id}/cancel(id=${r.id})}" method="post">
+                <button class="btn btn-sm btn-outline-danger">Cancel</button>
+            </form>
+        </td>
+    </tr>
+</table>
 </div>
 </body></html>
