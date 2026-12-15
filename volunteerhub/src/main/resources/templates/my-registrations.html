@@ -24,6 +24,8 @@
             <form th:unless="${r.attended}" th:action="@{/registrations/{id}/cancel(id=${r.id})}" method="post">
                 <button class="btn btn-sm btn-outline-danger">Cancel</button>
             </form>
+            <a th:if="${r.attended}" class="btn btn-sm btn-outline-primary"
+   th:href="@{/events/{id}/feedback(id=${r.event.id})}">Give feedback</a>
         </td>
     </tr>
 </table>
