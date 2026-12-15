@@ -1,4 +1,6 @@
 package com.volunteerhub.controller;
+import org.springframework.data.domain.Sort;
+import java.time.LocalDate;
 import java.time.LocalDate;
 import com.volunteerhub.model.*;
 import com.volunteerhub.repository.*;
@@ -16,9 +18,12 @@ public class UserController {
     private final EventRepository events;
     private final UserRepository users;
     private final RegistrationRepository regs;
+    private final CategoryRepository categories;
 
-    public UserController(EventRepository events, UserRepository users, RegistrationRepository regs) {
-        this.events = events; this.users = users; this.regs = regs;
+    public UserController(EventRepository events, UserRepository users, RegistrationRepository regs,CategoryRepository categories) {
+       // this.events = events; this.users = users; this.regs = regs;
+        this.events = events; this.users = users; this.regs = regs; this.categories = categories;
+
     }
 
     @GetMapping("/")
@@ -26,16 +31,32 @@ public class UserController {
 
     // View + search events
     @GetMapping("/events")
-    public String list(@RequestParam(required = false) String keyword, Authentication auth, Model model) {
+    public String list(@RequestParam(required = false) String keyword,
+                       @RequestParam(required = false) Long categoryId,
+                       @RequestParam(defaultValue = "asc") String order,
+                       Authentication auth, Model model) {
+        order = order.equals("desc") ? "desc" : "asc";
+        Sort sort = Sort.by(order.equals("desc") ? Sort.Direction.DESC : Sort.Direction.ASC, "eventDate");
+
         List<Event> list = (keyword == null || keyword.isBlank())
-                ? events.findAll()
-                : events.findByTitleContainingIgnoreCaseOrLocationContainingIgnoreCase(keyword, keyword);
+                ? events.findAll(sort)
+                : events.findByTitleContainingIgnoreCaseOrLocationContainingIgnoreCase(keyword, keyword, sort);
+
+        if (categoryId != null) {                                   // filter by category
+            list = list.stream().filter(e -> e.getCategory().getId().equals(categoryId)).toList();
+        }
+
         User me = users.findByEmail(auth.getName()).orElseThrow();
         Set<Long> myEventIds = regs.findByUser(me).stream()
                 .map(r -> r.getEvent().getId()).collect(Collectors.toSet());
+
         model.addAttribute("events", list);
         model.addAttribute("myEventIds", myEventIds);
         model.addAttribute("keyword", keyword);
+        model.addAttribute("categories", categories.findAll());
+        model.addAttribute("categoryId", categoryId);
+        model.addAttribute("order", order);
+        model.addAttribute("today", LocalDate.now());               // used by the Closed badge (Member 3)
         return "events";
     }
 
@@ -88,5 +109,17 @@ public class UserController {
             ra.addFlashAttribute("msg", "Registration cancelled.");
         }
         return "redirect:/my-registrations";
+    }
+    
+ // Event details page
+    @GetMapping("/events/{id}")
+    public String details(@PathVariable Long id, Authentication auth, Model model) {
+        Event event = events.findById(id).orElseThrow();
+        User me = users.findByEmail(auth.getName()).orElseThrow();
+        model.addAttribute("event", event);
+        model.addAttribute("registered", regs.existsByUserAndEvent(me, event));
+        model.addAttribute("slotsLeft", event.getMaxVolunteers() - event.getRegistrations().size());
+        model.addAttribute("closed", event.getEventDate().isBefore(LocalDate.now()));
+        return "event-details";
     }
 }

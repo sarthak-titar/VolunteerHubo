@@ -8,26 +8,37 @@
     <h3>Volunteer Events</h3>
     <div th:replace="~{fragments :: alerts}"></div>
     <form th:action="@{/events}" method="get" class="d-flex gap-2 mb-3">
-        <input class="form-control" name="keyword" th:value="${keyword}" placeholder="Search by title or location">
-        <button class="btn btn-primary">Search</button>
-    </form>
-    <table class="table table-bordered align-middle">
-        <tr><th>Title</th><th>Category</th><th>Location</th><th>Date</th><th>Slots</th><th></th></tr>
-        <tr th:each="e : ${events}">
-            <td><b th:text="${e.title}"></b><br><small th:text="${e.description}"></small></td>
-            <td th:text="${e.category.name}"></td>
-            <td th:text="${e.location}"></td>
-            <td th:text="${e.eventDate}"></td>
-            <td th:text="${e.registrations.size()} + ' / ' + ${e.maxVolunteers}"></td>
-            <td>
-                <span th:if="${myEventIds.contains(e.id)}" class="badge bg-success">Registered</span>
-                <span th:if="${!myEventIds.contains(e.id) and e.registrations.size() ge e.maxVolunteers}" class="badge bg-secondary">Full</span>
-                <form th:if="${!myEventIds.contains(e.id) and e.registrations.size() lt e.maxVolunteers}"
-                      th:action="@{/events/{id}/register(id=${e.id})}" method="post">
-                    <button class="btn btn-sm btn-primary">Volunteer</button>
-                </form>
-            </td>
-        </tr>
-    </table>
+    <input class="form-control" name="keyword" th:value="${keyword}" placeholder="Search by title or location">
+    <select class="form-select" name="categoryId" style="max-width:200px">
+        <option value="">All categories</option>
+        <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
+                th:selected="${c.id == categoryId}"></option>
+    </select>
+    <select class="form-select" name="order" style="max-width:190px">
+        <option value="asc" th:selected="${order == 'asc'}">Date: earliest first</option>
+        <option value="desc" th:selected="${order == 'desc'}">Date: latest first</option>
+    </select>
+    <button class="btn btn-primary">Apply</button>
+</form>
+   <table class="table table-bordered align-middle">
+    <tr><th>Title</th><th>Category</th><th>Location</th><th>Date</th><th>Slots left</th><th></th></tr>
+    <tr th:each="e : ${events}">
+        <td><a th:href="@{/events/{id}(id=${e.id})}" th:text="${e.title}"></a></td>
+        <td th:text="${e.category.name}"></td>
+        <td th:text="${e.location}"></td>
+        <td th:text="${e.eventDate}"></td>
+        <td th:text="${e.maxVolunteers - e.registrations.size()} + ' of ' + ${e.maxVolunteers}"></td>
+        <td>
+            <span th:if="${myEventIds.contains(e.id)}" class="badge bg-success">Registered</span>
+            <span th:if="${!myEventIds.contains(e.id) and e.eventDate.isBefore(today)}" class="badge bg-dark">Closed</span>
+            <span th:if="${!myEventIds.contains(e.id) and !e.eventDate.isBefore(today) and e.registrations.size() ge e.maxVolunteers}"
+                  class="badge bg-secondary">Full</span>
+            <form th:if="${!myEventIds.contains(e.id) and !e.eventDate.isBefore(today) and e.registrations.size() lt e.maxVolunteers}"
+                  th:action="@{/events/{id}/register(id=${e.id})}" method="post">
+                <button class="btn btn-sm btn-primary">Volunteer</button>
+            </form>
+        </td>
+    </tr>
+</table>
 </div>
 </body></html>
