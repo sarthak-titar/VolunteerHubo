@@ -7,6 +7,7 @@
         <a sec:authorize="hasRole('USER')" class="text-white" th:href="@{/events}">Events</a>
         <a sec:authorize="hasRole('USER')" class="text-white" th:href="@{/my-registrations}">My Registrations</a>
         <a sec:authorize="hasRole('ADMIN')" class="text-white" th:href="@{/admin/events}">Manage Events</a>
+        <a sec:authorize="hasRole('ADMIN')" class="text-white" th:href="@{/admin/dashboard}">Dashboard</a>
         <a sec:authorize="hasRole('ADMIN')" class="text-white" th:href="@{/admin/categories}">Categories</a>
         <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post" class="m-0">
             <button class="btn btn-sm btn-outline-light">Logout</button>

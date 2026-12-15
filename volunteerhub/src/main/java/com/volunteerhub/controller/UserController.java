@@ -72,14 +72,18 @@ public class UserController {
     @GetMapping("/my-registrations")
     public String mine(Authentication auth, Model model) {
         User me = users.findByEmail(auth.getName()).orElseThrow();
-        model.addAttribute("registrations", regs.findByUser(me));
+        List<Registration> list = regs.findByUser(me);
+        int totalHours = list.stream().filter(Registration::isAttended)
+                             .mapToInt(Registration::getHours).sum();
+        model.addAttribute("registrations", list);
+        model.addAttribute("totalHours", totalHours);
         return "my-registrations";
     }
 
     @PostMapping("/registrations/{id}/cancel")
     public String cancel(@PathVariable Long id, Authentication auth, RedirectAttributes ra) {
         Registration r = regs.findById(id).orElseThrow();
-        if (r.getUser().getEmail().equals(auth.getName())) {   // only own records
+        if (r.getUser().getEmail().equals(auth.getName())&& !r.isAttended()) {   // only own records
             regs.delete(r);
             ra.addFlashAttribute("msg", "Registration cancelled.");
         }

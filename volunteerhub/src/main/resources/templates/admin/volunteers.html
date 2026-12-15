@@ -6,18 +6,27 @@
 <body>
 <div th:replace="~{fragments :: nav}"></div>
 <div class="container">
-    <h3>Volunteers for <span th:text="${event.title}"></span></h3>
+    <h3>Volunteers for <div th:replace="~{fragments :: alerts}"></div><span th:text="${event.title}"></span></h3>
     <p th:text="${event.registrations.size()} + ' / ' + ${event.maxVolunteers} + ' slots filled'"></p>
     <p th:if="${event.registrations.isEmpty()}">No volunteers have registered yet.</p>
-    <table class="table table-bordered" th:unless="${event.registrations.isEmpty()}">
-        <tr><th>#</th><th>Name</th><th>Email</th><th>Registered On</th></tr>
-        <tr th:each="r, i : ${event.registrations}">
-            <td th:text="${i.count}"></td>
-            <td th:text="${r.user.name}"></td>
-            <td th:text="${r.user.email}"></td>
-            <td th:text="${r.registeredOn}"></td>
-        </tr>
-    </table>
+    <table class="table table-bordered align-middle" th:unless="${event.registrations.isEmpty()}">
+    <tr><th>#</th><th>Name</th><th>Email</th><th>Registered On</th><th>Attendance</th></tr>
+    <tr th:each="r, i : ${event.registrations}">
+        <td th:text="${i.count}"></td>
+        <td th:text="${r.user.name}"></td>
+        <td th:text="${r.user.email}"></td>
+        <td th:text="${r.registeredOn}"></td>
+        <td>
+            <form th:action="@{/admin/events/{eid}/volunteers/{rid}/attendance(eid=${event.id},rid=${r.id})}"
+                  method="post" class="d-flex gap-2 align-items-center">
+                <input type="checkbox" name="attended" value="true" th:checked="${r.attended}"> Attended
+                <input type="number" name="hours" min="0" max="24" th:value="${r.hours}"
+                       class="form-control form-control-sm" style="width:80px"> hrs
+                <button class="btn btn-sm btn-primary">Save</button>
+            </form>
+        </td>
+    </tr>
+</table>
     <a class="btn btn-secondary" th:href="@{/admin/events}">Back</a>
 </div>
 </body></html>

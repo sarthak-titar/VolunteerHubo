@@ -34,4 +34,8 @@ public class Event {
     // One event -> many registrations (deleted together with the event)
     @OneToMany(mappedBy = "event", cascade = CascadeType.REMOVE)
     private List<Registration> registrations = new ArrayList<>();
+    
+ // One event -> many feedbacks (deleted together with the event)
+    @OneToMany(mappedBy = "event", cascade = CascadeType.REMOVE)
+    private List<Feedback> feedbacks = new ArrayList<>();   
 }

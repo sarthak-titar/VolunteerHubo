@@ -1,5 +1,5 @@
 package com.volunteerhub.model;
-
+import java.util.Optional;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -17,4 +17,6 @@ public class Registration {
     @ManyToOne
     private Event event;
     private LocalDate registeredOn = LocalDate.now();
+    private boolean attended;   // did the volunteer actually come?
+    private int hours;          // volunteer hours given by admin
 }
