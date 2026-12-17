@@ -11,6 +11,9 @@ Spring Boot 3 (Maven) · Thymeleaf · MySQL + Spring Data JPA · Spring Security
    (The database `volunteerhub` and all tables are created automatically.)
 3. Run `mvn spring-boot:run` and open http://localhost:8080
 
+## Project workflow map
+Start the app and open [http://localhost:8080/workflow.html](http://localhost:8080/workflow.html) for an animated, interactive map of startup, authentication, user/admin journeys, and the data model. Select a file chip in the diagram to jump to its source on GitHub.
+
 Ready-made accounts: **Admin** `admin@volunteerhub.com` / `admin123`. Users: use *Sign up*.
 
 ## Database (4 tables)

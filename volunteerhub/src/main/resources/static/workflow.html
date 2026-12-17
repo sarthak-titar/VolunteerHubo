@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10172a">
+  <title>VolunteerHub · Project workflow</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0b1020;
+      --panel: #121b30;
+      --panel-hi: #18243b;
+      --line: #2a3851;
+      --text: #eef4ff;
+      --muted: #9aabc4;
+      --mint: #58e0ba;
+      --blue: #79a9ff;
+      --violet: #c09aff;
+      --amber: #ffc56c;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 10% 0%, #172747 0, transparent 38rem),
+        radial-gradient(ellipse at 100% 20%, #201a3e 0, transparent 34rem),
+        var(--bg);
+      color: var(--text);
+    }
+
+    button, input { font: inherit; }
+    a { color: inherit; }
+
+    .shell { max-width: 1260px; margin: auto; padding: 38px 28px 72px; }
+    .topline { display: flex; align-items: center; gap: 10px; color: var(--mint); font-size: .78rem; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    .topline::before { width: 9px; height: 9px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 16px #58e0ba; content: ""; }
+    h1 { margin: 14px 0 10px; font-size: clamp(2.2rem, 5vw, 4.1rem); letter-spacing: -.055em; line-height: 1.02; }
+    .intro { max-width: 720px; margin: 0; color: var(--muted); font-size: 1.05rem; line-height: 1.7; }
+    .intro code { color: var(--mint); }
+
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 28px 0 24px; }
+    .tabs { display: flex; flex: 1 1 420px; flex-wrap: wrap; gap: 8px; }
+    .tab, .control {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #111a2c;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 9px 14px;
+      transition: border-color .2s, color .2s, background .2s, transform .2s;
+    }
+    .tab:hover, .control:hover { transform: translateY(-1px); border-color: #60718d; color: var(--text); }
+    .tab[aria-pressed="true"] { border-color: #58e0ba77; background: #16352f; color: var(--mint); }
+    .control { color: var(--text); }
+    .search { flex: 0 1 220px; min-width: 160px; border: 1px solid var(--line); border-radius: 999px; outline: 0; background: #111a2c; color: var(--text); padding: 10px 14px; }
+    .search:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #79a9ff24; }
+
+    .legend { display: flex; flex-wrap: wrap; gap: 16px; margin: 0 0 18px; color: var(--muted); font-size: .82rem; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; }
+    .legend i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); }
+    .legend .security-dot { background: var(--violet); }
+    .legend .data-dot { background: var(--amber); }
+
+    .board { display: grid; gap: 16px; }
+    .lane {
+      overflow: hidden;
+      border: 1px solid #293650;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #121b30ed, #0e1628e8);
+      box-shadow: 0 12px 40px #00000018;
+      transition: opacity .25s, border-color .25s, transform .25s;
+    }
+    .lane[hidden] { display: none; }
+    .lane:hover { border-color: #435674; }
+    .lane-head { display: flex; align-items: center; gap: 12px; padding: 18px 20px 10px; }
+    .lane-number { display: grid; width: 30px; height: 30px; place-items: center; flex: 0 0 auto; border: 1px solid #58e0ba55; border-radius: 10px; background: #58e0ba12; color: var(--mint); font-size: .8rem; font-weight: 800; }
+    .lane h2 { margin: 0; font-size: 1.05rem; letter-spacing: -.015em; }
+    .lane-head p { margin: 3px 0 0; color: var(--muted); font-size: .85rem; }
+    .steps { display: flex; align-items: stretch; gap: 10px; overflow-x: auto; padding: 12px 20px 22px; scrollbar-color: #42526b transparent; }
+    .step {
+      position: relative;
+      display: flex;
+      min-width: 180px;
+      flex: 1 1 0;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 15px;
+      border: 1px solid #2a3851;
+      border-radius: 13px;
+      background: linear-gradient(150deg, #1a2740, #121c30);
+      padding: 14px;
+      animation: rise-in .55s both;
+      animation-delay: calc(var(--i, 0) * 90ms);
+    }
+    .step:not(:last-child)::after {
+      position: absolute;
+      z-index: 1;
+      top: 50%;
+      right: -11px;
+      width: 11px;
+      height: 2px;
+      background: linear-gradient(90deg, var(--mint), transparent);
+      content: "";
+      animation: signal 1.8s ease-in-out infinite;
+    }
+    .step .kind { color: var(--mint); font-size: .68rem; font-weight: 800; letter-spacing: .11em; text-transform: uppercase; }
+    .step h3 { margin: 7px 0 5px; font-size: .97rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .81rem; line-height: 1.5; }
+    .files { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 13px; }
+    .file {
+      display: inline-flex;
+      max-width: 100%;
+      border: 1px solid #33445f;
+      border-radius: 7px;
+      background: #0e1728;
+      color: #b7ceff;
+      font:  .69rem/1.35 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      overflow-wrap: anywhere;
+      padding: 5px 7px;
+      text-decoration: none;
+      transition: background .2s, border-color .2s, color .2s;
+    }
+    .file:hover, .file:focus-visible { border-color: var(--blue); background: #1b2b47; color: white; outline: 0; }
+    .file[hidden] { display: none; }
+    .security .lane-number, .security .kind { color: var(--violet); }
+    .security .lane-number { border-color: #c09aff55; background: #c09aff12; }
+    .data .lane-number, .data .kind { color: var(--amber); }
+    .data .lane-number { border-color: #ffc56c55; background: #ffc56c12; }
+
+    .branches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; padding: 12px 20px 20px; }
+    .branch { border: 1px solid #2a3851; border-radius: 14px; background: #131e32; padding: 16px; }
+    .branch h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 5px; font-size: 1rem; }
+    .branch h3::before { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); content: ""; }
+    .branch.admin h3::before { background: var(--violet); }
+    .branch > p { margin: 0 0 12px; color: var(--muted); font-size: .82rem; line-height: 1.5; }
+    .branch .step { min-width: 0; animation: none; }
+    .branch .steps { padding: 0; }
+    .branch .step:not(:last-child)::after { animation-delay: .4s; }
+    .model-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 12px 20px 20px; }
+    .model { border: 1px solid #3c4656; border-radius: 12px; background: #191f2a; padding: 14px; }
+    .model strong { display: block; color: var(--amber); font-size: .92rem; }
+    .model span { display: block; margin-top: 5px; color: var(--muted); font-size: .78rem; line-height: 1.5; }
+    .model .files { margin-top: 10px; }
+    .endcap { display: flex; align-items: center; justify-content: space-between; gap: 20px; border: 1px solid #2a3851; border-radius: 14px; background: #121b30; padding: 16px 20px; color: var(--muted); font-size: .86rem; }
+    .endcap strong { color: var(--text); }
+    .endcap a { color: var(--mint); text-decoration: none; }
+    .endcap a:hover { text-decoration: underline; }
+    .no-results { display: none; border: 1px dashed #42526b; border-radius: 12px; color: var(--muted); padding: 22px; text-align: center; }
+    .no-results.visible { display: block; }
+    .flash .step { animation: flash 1.25s ease-in-out 2; }
+
+    @keyframes rise-in { from { opacity: 0; transform: translateY(9px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes signal { 0%, 100% { opacity: .35; transform: scaleX(.55); transform-origin: left; } 55% { opacity: 1; transform: scaleX(1); transform-origin: left; } }
+    @keyframes flash { 0%, 100% { box-shadow: none; } 50% { border-color: var(--mint); box-shadow: 0 0 22px #58e0ba33; } }
+    .paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; scroll-behavior: auto !important; }
+    @media (max-width: 760px) {
+      .shell { padding: 26px 16px 48px; }
+      .branches { grid-template-columns: 1fr; padding-inline: 14px; }
+      .model-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: 14px; }
+      .lane-head { padding-inline: 14px; }
+      .steps { padding-inline: 14px; }
+      .endcap { align-items: flex-start; flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topline">VolunteerHub · code map</div>
+    <h1>From app start<br>to volunteer impact.</h1>
+    <p class="intro">Follow a request through Spring Boot, security, controllers, and MySQL. Use the views to trace a journey, or select any <code>file chip</code> to open that source file on GitHub.</p>
+
+    <div class="toolbar" aria-label="Diagram controls">
+      <nav class="tabs" aria-label="Workflow views">
+        <button class="tab" type="button" data-view="all" aria-pressed="true">Full map</button>
+        <button class="tab" type="button" data-view="startup" aria-pressed="false">App startup</button>
+        <button class="tab" type="button" data-view="request" aria-pressed="false">Every request</button>
+        <button class="tab" type="button" data-view="volunteer" aria-pressed="false">Volunteer</button>
+        <button class="tab" type="button" data-view="admin" aria-pressed="false">Admin</button>
+        <button class="tab" type="button" data-view="data" aria-pressed="false">Data model</button>
+      </nav>
+      <input class="search" type="search" aria-label="Find a source file" placeholder="Find a file…">
+      <button class="control motion-toggle" type="button" aria-pressed="false">Pause motion</button>
+      <button class="control replay" type="button">Replay flow</button>
+    </div>
+
+    <div class="legend" aria-label="Diagram legend">
+      <span><i></i> App / user flow</span>
+      <span><i class="security-dot"></i> Authentication / admin</span>
+      <span><i class="data-dot"></i> Persistent data</span>
+      <span>↗ Select a file chip to jump to source</span>
+    </div>
+
+    <div class="board">
+      <section class="lane" data-section="startup">
+        <header class="lane-head">
+          <span class="lane-number">01</span>
+          <div><h2>Start the application</h2><p>Spring starts, configures the database, and seeds initial records once.</p></div>
+        </header>
+        <div class="steps">
+          <article class="step" style="--i:0"><div><span class="kind">Start</span><h3>Run Spring Boot</h3><p><code>mvn spring-boot:run</code> launches the application.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/VolunteerHubApplication.java">VolunteerHubApplication.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/pom.xml">pom.xml</a></div></article>
+          <article class="step" style="--i:1"><div><span class="kind">Configure</span><h3>Connect MySQL</h3><p>Spring reads datasource, JPA, and JWT settings.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/application.properties">application.properties</a></div></article>
+          <article class="step" style="--i:2"><div><span class="kind">Seed</span><h3>Prepare first data</h3><p>If no users exist, create admin, categories, and sample events.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/VolunteerHubApplication.java">VolunteerHubApplication.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/Event.java">Event.java</a></div></article>
+          <article class="step" style="--i:3"><div><span class="kind">Ready</span><h3>Wait for a request</h3><p>The app listens on port 8080; <code>/</code> redirects to the events list.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/UserController.java">UserController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/events.html">events.html</a></div></article>
+        </div>
+      </section>
+
+      <section class="lane security" data-section="request">
+        <header class="lane-head">
+          <span class="lane-number">02</span>
+          <div><h2>Every browser request</h2><p>Cookies become an authenticated identity; security gates the route before its controller runs.</p></div>
+        </header>
+        <div class="steps">
+          <article class="step" style="--i:0"><div><span class="kind">Browser</span><h3>Request + JWT cookie</h3><p>After login, the browser sends its HttpOnly <code>jwt</code> cookie.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AuthController.java">AuthController.java</a></div></article>
+          <article class="step" style="--i:1"><div><span class="kind">Filter</span><h3>Verify the token</h3><p>Read, validate, and turn its email + role into the request identity.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/security/JwtFilter.java">JwtFilter.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/security/JwtUtil.java">JwtUtil.java</a></div></article>
+          <article class="step" style="--i:2"><div><span class="kind">Authorize</span><h3>Check the route</h3><p>Login/signup are public; <code>/admin/**</code> needs ADMIN; other routes need login.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/security/SecurityConfig.java">SecurityConfig.java</a></div></article>
+          <article class="step" style="--i:3"><div><span class="kind">Dispatch</span><h3>Controller handles it</h3><p>Route logic loads data, applies rules, and chooses a view or redirect.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/tree/main/volunteerhub/src/main/java/com/volunteerhub/controller">controller/</a></div></article>
+          <article class="step" style="--i:4"><div><span class="kind">Return</span><h3>Render or redirect</h3><p>Thymeleaf renders a page; redirects lead to the next browser request.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/tree/main/volunteerhub/src/main/resources/templates">templates/</a></div></article>
+        </div>
+      </section>
+
+      <section class="lane security" data-section="auth">
+        <header class="lane-head">
+          <span class="lane-number">03</span>
+          <div><h2>Sign up or log in</h2><p>Successful authentication creates the cookie that powers the protected journeys below.</p></div>
+        </header>
+        <div class="steps">
+          <article class="step" style="--i:0"><div><span class="kind">Entry</span><h3>Login / signup form</h3><p>Submit credentials from the matching Thymeleaf page.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/login.html">login.html</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/signup.html">signup.html</a></div></article>
+          <article class="step" style="--i:1"><div><span class="kind">AuthController</span><h3>Find / create user</h3><p>Signup hashes the password; login looks up the email and checks the hash.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AuthController.java">AuthController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/UserRepository.java">UserRepository.java</a></div></article>
+          <article class="step" style="--i:2"><div><span class="kind">Issue token</span><h3>Sign JWT + set cookie</h3><p>Login signs email + role into a 1-hour JWT in an HttpOnly cookie.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/security/JwtUtil.java">JwtUtil.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AuthController.java">AuthController.java</a></div></article>
+          <article class="step" style="--i:3"><div><span class="kind">Choose path</span><h3>Route by role</h3><p>ADMIN → event management. USER → browse community events.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AuthController.java">AuthController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/security/SecurityConfig.java">SecurityConfig.java</a></div></article>
+        </div>
+      </section>
+
+      <section class="lane" data-section="volunteer">
+        <header class="lane-head">
+          <span class="lane-number">04</span>
+          <div><h2>Volunteer journey <span style="color:var(--blue)">· USER</span></h2><p>Find an event, register, track attendance and hours, then share feedback.</p></div>
+        </header>
+        <div class="branches">
+          <article class="branch">
+            <h3>Discover and register</h3>
+            <p>Browse, search, filter, inspect an event, then register if eligible and space remains.</p>
+            <div class="steps">
+              <article class="step"><div><span class="kind">Browse</span><h3>Events list</h3><p>Search title/location, filter category, sort by date.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/UserController.java">UserController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/events.html">events.html</a></div></article>
+              <article class="step"><div><span class="kind">Choose</span><h3>Event details</h3><p>Show event information, registration status, and open slots.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/UserController.java">UserController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/event-details.html">event-details.html</a></div></article>
+              <article class="step"><div><span class="kind">Register</span><h3>Apply business rules</h3><p>Reject past, duplicate, or full events; otherwise save registration.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/UserController.java">UserController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/RegistrationRepository.java">RegistrationRepository.java</a></div></article>
+            </div>
+          </article>
+          <article class="branch">
+            <h3>My activity and feedback</h3>
+            <p>Keep personal details current, manage registrations, and give feedback after attending.</p>
+            <div class="steps">
+              <article class="step"><div><span class="kind">Manage</span><h3>My registrations</h3><p>View registrations/hours; cancel a registration before attendance.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/UserController.java">UserController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/my-registrations.html">my-registrations.html</a></div></article>
+              <article class="step"><div><span class="kind">Profile</span><h3>Update account</h3><p>Update name, or change password after checking the current one.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/ProfileController.java">ProfileController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/profile.html">profile.html</a></div></article>
+              <article class="step"><div><span class="kind">Feedback</span><h3>Close the loop</h3><p>Only attendees may submit one 1–5 rating per event.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/FeedbackController.java">FeedbackController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/feedback-form.html">feedback-form.html</a></div></article>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="lane security" data-section="admin">
+        <header class="lane-head">
+          <span class="lane-number">05</span>
+          <div><h2>Admin journey <span style="color:var(--violet)">· ADMIN</span></h2><p>Manage events and categories, record attendance, and review platform activity.</p></div>
+        </header>
+        <div class="branches">
+          <article class="branch admin">
+            <h3>Run events</h3>
+            <p>Admin-only routes are guarded by the shared security configuration.</p>
+            <div class="steps">
+              <article class="step"><div><span class="kind">Manage events</span><h3>Create / edit / delete</h3><p>Validate event forms and assign a category before saving.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AdminController.java">AdminController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/tree/main/volunteerhub/src/main/resources/templates/admin">templates/admin/</a></div></article>
+              <article class="step"><div><span class="kind">Manage categories</span><h3>Organize events</h3><p>Add, rename, or delete unused categories.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/CategoryController.java">CategoryController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/admin/categories.html">categories.html</a></div></article>
+            </div>
+          </article>
+          <article class="branch admin">
+            <h3>Track impact</h3>
+            <p>Record attendance after the event date; dashboard aggregates activity and feedback.</p>
+            <div class="steps">
+              <article class="step"><div><span class="kind">Volunteers</span><h3>Mark attendance + hours</h3><p>Hours are stored only for attended registrations.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/AdminController.java">AdminController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/admin/volunteers.html">volunteers.html</a></div></article>
+              <article class="step"><div><span class="kind">Dashboard</span><h3>Review totals</h3><p>Summarize events, users, registrations, and average rating.</p></div><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/controller/DashboardController.java">DashboardController.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/resources/templates/admin/dashboard.html">dashboard.html</a></div></article>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="lane data" data-section="data">
+        <header class="lane-head">
+          <span class="lane-number">06</span>
+          <div><h2>Where data lives</h2><p>Controllers use repositories; Spring Data JPA maps these entities to MySQL tables.</p></div>
+        </header>
+        <div class="model-grid">
+          <article class="model"><strong>User</strong><span>Identity, BCrypt password hash, and USER / ADMIN role.</span><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/User.java">User.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/UserRepository.java">UserRepository.java</a></div></article>
+          <article class="model"><strong>Category → Event</strong><span>A category groups events; an event has date, location, and capacity.</span><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/Category.java">Category.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/Event.java">Event.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/EventRepository.java">EventRepository.java</a></div></article>
+          <article class="model"><strong>Registration</strong><span>Connects one user to one event; unique user/event pair, attendance, hours.</span><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/Registration.java">Registration.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/RegistrationRepository.java">RegistrationRepository.java</a></div></article>
+          <article class="model"><strong>Feedback</strong><span>One user's rating and comment for an event they attended.</span><div class="files"><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/model/Feedback.java">Feedback.java</a><a class="file" href="https://github.com/sarthak-titar/VolunteerHubo/blob/main/volunteerhub/src/main/java/com/volunteerhub/repository/FeedbackRepository.java">FeedbackRepository.java</a></div></article>
+        </div>
+      </section>
+      <div class="no-results" role="status">No matching source files in this view.</div>
+      <footer class="endcap"><span><strong>End of the flow:</strong> MySQL stores the change → Thymeleaf returns a page → the next request begins again at the browser.</span><a href="https://github.com/sarthak-titar/VolunteerHubo">Open repository ↗</a></footer>
+    </div>
+  </main>
+  <script>
+    const tabs = [...document.querySelectorAll(".tab")];
+    const lanes = [...document.querySelectorAll("[data-section]")];
+    const search = document.querySelector(".search");
+    const noResults = document.querySelector(".no-results");
+    let activeView = "all";
+
+    function applyView(view) {
+      activeView = view;
+      tabs.forEach((tab) => tab.setAttribute("aria-pressed", String(tab.dataset.view === view)));
+      applySearch();
+    }
+
+    function applySearch() {
+      const query = search.value.trim().toLowerCase();
+      let found = false;
+      lanes.forEach((lane) => {
+        const section = lane.dataset.section;
+        const inView = activeView === "all" || section === activeView ||
+          ((activeView === "volunteer" || activeView === "admin") && section === "request");
+        let visibleCards = 0;
+        lane.querySelectorAll(".step, .model").forEach((card) => {
+          const matchingFiles = [...card.querySelectorAll(".file")];
+          const matchesQuery = !query || matchingFiles.some((file) => file.textContent.toLowerCase().includes(query));
+          card.hidden = !inView || !matchesQuery;
+          matchingFiles.forEach((file) => { file.hidden = Boolean(query) && !file.textContent.toLowerCase().includes(query); });
+          if (matchesQuery) visibleCards += 1;
+        });
+        lane.hidden = !inView || (Boolean(query) && visibleCards === 0);
+        if (inView && visibleCards > 0) found = true;
+      });
+      noResults.classList.toggle("visible", Boolean(query) && !found);
+    }
+
+    tabs.forEach((tab) => tab.addEventListener("click", () => applyView(tab.dataset.view)));
+    search.addEventListener("input", applySearch);
+    document.querySelector(".motion-toggle").addEventListener("click", (event) => {
+      const paused = document.body.classList.toggle("paused");
+      event.currentTarget.setAttribute("aria-pressed", String(paused));
+      event.currentTarget.textContent = paused ? "Resume motion" : "Pause motion";
+    });
+    document.querySelector(".replay").addEventListener("click", () => {
+      document.querySelector(".board").classList.remove("flash");
+      void document.querySelector(".board").offsetWidth;
+      document.querySelector(".board").classList.add("flash");
+    });
+  </script>
+</body>
+</html>
